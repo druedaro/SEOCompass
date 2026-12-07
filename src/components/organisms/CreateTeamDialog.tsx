@@ -15,6 +15,7 @@ import { Label } from '@/components/atoms/Label';
 import { LocationPicker } from '@/components/organisms/LocationPicker';
 import { useWorkspace } from '@/hooks/useWorkspace';
 import { createTeamSchema } from '@/schemas/teamSchema';
+import { sanitize } from '@/lib/sanitize';
 import type { CreateTeamFormData } from '@/types/schemas';
 import { showSuccessToast } from '@/lib/toast';
 import type { CreateTeamDialogProps } from '@/types/componentTypes';
@@ -37,7 +38,8 @@ export function CreateTeamDialog({ open, onOpenChange }: CreateTeamDialogProps) 
   const onSubmit = async (data: CreateTeamFormData) => {
     setIsLoading(true);
     try {
-      await createTeam({ ...data, location });
+      const sanitizedLocation = (sanitize(location) as string).trim();
+      await createTeam({ ...data, location: sanitizedLocation });
       showSuccessToast('Team created successfully!');
       reset();
       setLocation('');

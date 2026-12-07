@@ -11,6 +11,7 @@ import { DeleteConfirmationDialog } from '@/components/molecules/DeleteConfirmat
 import { DashboardLayout } from '@/components/organisms/DashboardLayout';
 import { useWorkspace } from '@/hooks/useWorkspace';
 import { updateTeamSchema } from '@/schemas/teamSchema';
+import { sanitize } from '@/lib/sanitize';
 import type { UpdateTeamFormData } from '@/types/schemas';
 import { showErrorToast, showSuccessToast } from '@/lib/toast';
 
@@ -53,7 +54,8 @@ export default function TeamSettingsPage() {
 
     setIsLoading(true);
     try {
-      await updateTeam(currentTeam.id, { ...data, location });
+      const sanitizedLocation = (sanitize(location) as string).trim();
+      await updateTeam(currentTeam.id, { ...data, location: sanitizedLocation });
       showSuccessToast('Team updated successfully');
     } catch {
       showErrorToast('Failed to update team');

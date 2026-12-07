@@ -108,9 +108,13 @@ function detectStructuredData(doc: Document): {
   jsonLdScripts.forEach((script) => {
     const content = script.textContent;
     if (content) {
-      const data = JSON.parse(content);
-      if (data['@type']) {
-        types.push(data['@type']);
+      try {
+        const data = JSON.parse(content);
+        if (data && typeof data === 'object' && '@type' in data && data['@type']) {
+          types.push(String(data['@type']));
+        }
+      } catch {
+        // Ignore malformed JSON-LD blocks from external scraped pages
       }
     }
   });

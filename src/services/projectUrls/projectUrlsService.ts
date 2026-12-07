@@ -1,4 +1,5 @@
 import { supabase } from '@/config/supabase';
+import { isSafeHttpUrl, sanitize } from '@/lib/sanitize';
 import type { ProjectUrl, CreateProjectUrlInput } from '@/types/projectUrl';
 
 export type { ProjectUrl, CreateProjectUrlInput };
@@ -15,18 +16,21 @@ export async function getProjectUrls(projectId: string): Promise<ProjectUrl[]> {
 }
 
 export async function addProjectUrl(input: CreateProjectUrlInput): Promise<ProjectUrl> {
-  try {
-    new URL(input.url);
-  } catch {
-    throw new Error('Invalid URL format');
+  if (!isSafeHttpUrl(input.url)) {
+    throw new Error('Invalid URL format: only http:// and https:// URLs are allowed');
   }
+
+  const sanitizedLabel =
+    typeof input.label === 'string' && input.label.trim()
+      ? (sanitize(input.label.trim()) as string)
+      : null;
 
   const { data, error } = await supabase
     .from('project_urls')
     .insert({
       project_id: input.project_id,
-      url: input.url,
-      label: input.label || null,
+      url: input.url.trim(),
+      label: sanitizedLabel,
     })
     .select()
     .single();
@@ -57,9 +61,18 @@ export async function updateProjectUrl(
   urlId: string,
   updates: { label?: string; url?: string }
 ): Promise<ProjectUrl> {
+  if (updates.url !== undefined && !isSafeHttpUrl(updates.url)) {
+    throw new Error('Invalid URL format: only http:// and https:// URLs are allowed');
+  }
+
+  const sanitizedUpdates: { label?: string; url?: string } = {
+    ...(updates.url !== undefined ? { url: updates.url.trim() } : {}),
+    ...(updates.label !== undefined ? { label: sanitize(updates.label) as string } : {}),
+  };
+
   const { data, error } = await supabase
     .from('project_urls')
-    .update(updates)
+    .update(sanitizedUpdates)
     .eq('id', urlId)
     .select()
     .single();

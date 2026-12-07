@@ -11,7 +11,7 @@ jobs:
     steps:
       - name: Hacer petición a Supabase
         run: |
-          RESPONSE=$(curl -s -w "\n%{http_code}" -X GET "https://usewvkylcfoivkthsetr.supabase.co/rest/v1/profiles?select=id&limit=1" \
+          RESPONSE=$(curl -s -w "\n%{http_code}" -X GET "https://usewvkylcfoivkthsetr.supabase.co/rest/v1/rpc/keep_alive" \
             -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
             -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
             -H "Cache-Control: no-cache")

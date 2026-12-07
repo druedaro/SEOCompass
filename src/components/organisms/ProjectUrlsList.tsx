@@ -2,6 +2,7 @@ import { Play, ExternalLink, Eye } from 'lucide-react';
 import { Button } from '@/components/atoms/Button';
 import { Link, useParams } from 'react-router-dom';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/molecules/Table';
+import { sanitizeExternalUrl } from '@/lib/sanitize';
 import type { ProjectUrlsListProps } from '@/types/componentTypes';
 
 export function ProjectUrlsList({
@@ -41,6 +42,7 @@ export function ProjectUrlsList({
             <TableBody>
               {urls.map((url) => {
               const isCurrentlyAuditing = isAuditing && currentAuditingUrlId === url.id;
+              const safeHref = sanitizeExternalUrl(url.url);
 
               return (
                 <TableRow key={url.id}>
@@ -50,17 +52,23 @@ export function ProjectUrlsList({
                     )}
                   </TableCell>
                   <TableCell>
-                    <a
-                      href={url.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 text-blue-600 hover:underline max-w-md"
-                    >
-                      <span className="truncate">
-                        {url.url.length > 60 ? `${url.url.substring(0, 60)}...` : url.url}
+                    {safeHref ? (
+                      <a
+                        href={safeHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 text-blue-600 hover:underline max-w-md"
+                      >
+                        <span className="truncate">
+                          {url.url.length > 60 ? `${url.url.substring(0, 60)}...` : url.url}
+                        </span>
+                        <ExternalLink className="h-3 w-3 flex-shrink-0" />
+                      </a>
+                    ) : (
+                      <span className="text-muted-foreground truncate max-w-md block">
+                        {url.url}
                       </span>
-                      <ExternalLink className="h-3 w-3 flex-shrink-0" />
-                    </a>
+                    )}
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
                     {new Date(url.created_at).toLocaleDateString()}

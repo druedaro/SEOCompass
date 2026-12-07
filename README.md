@@ -169,16 +169,18 @@ cp .env.example .env
 Create a `.env` file in the project root:
 
 ```env
-# Supabase (Authentication & Database)
+# Supabase (Authentication & Public Anon Key ONLY - never use service_role in VITE_*)
 VITE_SUPABASE_URL=your_supabase_url
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 
-# ScrapingBee (Web Scraping & SERP Data)
-VITE_SCRAPINGBEE_API_KEY=your_scrapingbee_api_key
+# Google Maps API (Restrict by HTTP referrer in Google Cloud Console)
+VITE_GOOGLE_MAPS_API_KEY=your_google_maps_api_key
 
 # Application
 VITE_APP_URL=http://localhost:5173
 ```
+
+> **Server-side secrets (Supabase Edge Functions):** Never prefix third-party scraping API keys with `VITE_`. Configure `SCRAPING_API_KEY` and `SCRAPING_API_BASE_URL` via `supabase secrets set` for the `scrape-serp` Edge Function.
 
 ### Getting Credentials
 

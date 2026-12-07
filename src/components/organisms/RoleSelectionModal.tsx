@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/components/atoms/Button';
 import { Input } from '@/components/atoms/Input';
 import { roleOptions } from '@/schemas/authSchema';
+import { sanitize } from '@/lib/sanitize';
 import type { UserRole } from '@/types/user';
 import type { RoleSelectionModalProps } from '@/types/componentTypes';
 
@@ -11,11 +12,12 @@ export function RoleSelectionModal({ onSelectRole }: RoleSelectionModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async () => {
-    if (!selectedRole || !fullName.trim()) return;
+    const cleanName = (sanitize(fullName.trim()) as string).trim();
+    if (!selectedRole || !cleanName) return;
     
     setIsSubmitting(true);
     try {
-      await onSelectRole(selectedRole, fullName.trim());
+      await onSelectRole(selectedRole, cleanName);
     } finally {
       setIsSubmitting(false);
     }

@@ -1,4 +1,5 @@
 import { supabase } from '@/config/supabase';
+import { sanitize } from '@/lib/sanitize';
 import type { LoginFormData, RegisterFormData } from '@/types/schemas';
 import type { UserRole } from '@/types/user';
 
@@ -105,18 +106,23 @@ export async function updatePassword(newPassword: string) {
 }
 
 export async function getOrCreateProfile(userId: string, email: string) {
+  const currentUser = await getCurrentUser();
+  if (!currentUser || currentUser.id !== userId) {
+    throw new Error('Unauthorized profile access');
+  }
+
   const { data: profile, error } = await supabase
     .from('profiles')
     .select('*')
-    .eq('user_id', userId)
+    .eq('user_id', currentUser.id)
     .maybeSingle();
 
   if (!profile && !error) {
     const { data: newProfile, error: insertError } = await supabase
       .from('profiles')
       .insert({
-        user_id: userId,
-        email: email,
+        user_id: currentUser.id,
+        email: currentUser.email || email,
       })
       .select()
       .single();
@@ -133,10 +139,22 @@ export async function updateUserProfile(
   userId: string,
   updates: { role?: UserRole; full_name?: string }
 ) {
+  const currentUser = await getCurrentUser();
+  if (!currentUser || currentUser.id !== userId) {
+    throw new Error('Unauthorized profile update');
+  }
+
+  const sanitizedUpdates: { role?: UserRole; full_name?: string } = {
+    ...(updates.role !== undefined ? { role: updates.role } : {}),
+    ...(updates.full_name !== undefined
+      ? { full_name: (sanitize(updates.full_name) as string).trim() }
+      : {}),
+  };
+
   const { data, error } = await supabase
     .from('profiles')
-    .update(updates)
-    .eq('user_id', userId)
+    .update(sanitizedUpdates)
+    .eq('user_id', currentUser.id)
     .select()
     .single();
 

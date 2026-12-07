@@ -2,7 +2,7 @@ import { Trash2, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/atoms/Button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/molecules/Table';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/molecules/Card';
-
+import { sanitizeExternalUrl } from '@/lib/sanitize';
 
 import type { ProjectUrlsTableProps } from '@/types/componentTypes';
 
@@ -31,21 +31,29 @@ export function ProjectUrlsTable({ urls, onDelete }: ProjectUrlsTableProps) {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {urls.map((url) => (
+                            {urls.map((url) => {
+                                const safeHref = sanitizeExternalUrl(url.url);
+                                return (
                                 <TableRow key={url.id}>
                                     <TableCell className="font-medium">
                                         {url.label || '-'}
                                     </TableCell>
                                     <TableCell>
-                                        <a
-                                            href={url.url}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="flex items-center gap-2 text-blue-600 hover:underline"
-                                        >
-                                            {url.url.length > 50 ? `${url.url.substring(0, 50)}...` : url.url}
-                                            <ExternalLink className="h-3 w-3" />
-                                        </a>
+                                        {safeHref ? (
+                                            <a
+                                                href={safeHref}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="flex items-center gap-2 text-blue-600 hover:underline"
+                                            >
+                                                {url.url.length > 50 ? `${url.url.substring(0, 50)}...` : url.url}
+                                                <ExternalLink className="h-3 w-3" />
+                                            </a>
+                                        ) : (
+                                            <span className="text-muted-foreground">
+                                                {url.url.length > 50 ? `${url.url.substring(0, 50)}...` : url.url}
+                                            </span>
+                                        )}
                                     </TableCell>
                                     <TableCell>
                                         {new Date(url.created_at).toLocaleDateString()}
@@ -60,7 +68,8 @@ export function ProjectUrlsTable({ urls, onDelete }: ProjectUrlsTableProps) {
                                         </Button>
                                     </TableCell>
                                 </TableRow>
-                            ))}
+                                );
+                            })}
                         </TableBody>
                     </Table>
                 )}
